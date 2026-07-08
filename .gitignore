@@ -30,6 +30,7 @@ htmlcov/
 data/raw/
 data/processed/
 *.csv
+!tests/fixtures/**/*.csv
 *.parquet
 models/*.pkl
 models/*.joblib
