@@ -100,8 +100,16 @@ Für jede Phase gilt diese Reihenfolge, ohne Ausnahme:
 
 ## Aktueller Stand
 
-- **Phase 0 (dieses Commit):** Gerüst, Doku, Contracts, CI, Tests-Ordner.
-  Keine Trading-Logik, keine Modelle, kein Broker.
-- **Vorschlag Phase 1:** Paper-Broker-Engine (`core/broker_sim.py` +
-  `core/portfolio.py`), weil alles andere (Backtests, LLM-Trader,
-  Reporting) darauf aufbaut.
+- **Phase 0:** Gerüst, Doku, Contracts, CI, Tests-Ordner. Keine
+  Trading-Logik, keine Modelle, kein Broker.
+- **Phase 1 (dieser Commit):** Paper-Broker-Engine (`core/broker_sim.py`
+  + `core/portfolio.py`). Deterministische, long-only Order-Ausführung
+  mit konfigurierbaren, standardmäßig realistischen Transaktionskosten
+  (siehe [ADR-0003](docs/decisions/ADR-0003-transaction-cost-defaults.md)).
+  Cash-/Positions-Buchhaltung, realisierter/unrealisierter PnL und
+  Equity-Curve sind vollständig getestet.
+- **Vorschlag Phase 2:** `workers/data_pipeline.py` — lesende
+  Marktdaten-Ingestion (siehe ADR-0002), weil `backtest_runner` und
+  `feature_engineering` echte Preiszeitreihen brauchen, um
+  `core/broker_sim.py` mit `market_price`-Werten aus echten Daten statt
+  Testfixtures zu füttern.

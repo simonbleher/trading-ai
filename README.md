@@ -37,4 +37,7 @@ pytest
 
 ## Status
 
-Phase 0: Gerüst, Doku, Contracts, CI. Noch keine Trading-Logik.
+Phase 1: Paper-Broker-Engine (`core/broker_sim.py`, `core/portfolio.py`)
+— deterministische, long-only Order-Ausführung mit konfigurierbaren
+Transaktionskosten. Siehe [docs/decisions/](docs/decisions/) für die
+zugehörigen ADRs.
