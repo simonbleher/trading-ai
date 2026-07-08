@@ -11,13 +11,18 @@ privates Projekt für persönlichen/familiären Gebrauch (siehe
 
 ## Kurzfassung (90 Sekunden)
 
-**Was es architektonisch ist:** Ein Orchestrator (Claude Opus, Co-CEO-
-Rolle) beauftragt stateless Worker (Claude Sonnet) mit klar definiertem
-Input-/Output-Schema (pydantic) — nie ein freier Multi-Agent-Dialog,
-sondern deterministischer Python-Kontrollfluss mit LLM-Calls nur an
-einzelnen, austauschbaren Knoten. Jeder Worker-Output ist verifizierbar:
-eine Metrik, schema-validiertes JSON, oder ein Testergebnis — nie
-ungeprüfter LLM-Freitext (siehe [ADR-0001](docs/decisions/ADR-0001-deterministic-orchestration.md),
+**Was es architektonisch ist:** Die Architektur ist bewusst als
+deterministischer Python-Kontrollfluss entworfen — kein freier
+Multi-Agent-Dialog, sondern ein Orchestrator, der stateless Worker mit
+klar definiertem Input-/Output-Schema (pydantic) beauftragt, wobei
+LLM-Calls nur an einzelnen, austauschbaren Knoten sitzen. Jeder
+Worker-Output ist verifizierbar: eine Metrik, schema-validiertes JSON,
+oder ein Testergebnis — nie ungeprüfter LLM-Freitext. Dieses
+Orchestrierungs-Design (Trennung von Kontrollfluss und LLM-Aufruf,
+erzwungene Schema-Contracts, Verifikation vor Aggregation) ist der
+eigentliche Kern des Projekts; das Trading ist die Domäne, an der es
+demonstriert wird (siehe
+[ADR-0001](docs/decisions/ADR-0001-deterministic-orchestration.md),
 [Worker-Contract](docs/agents/worker-contract.md)).
 
 **Die wissenschaftliche Frage:** Tragen generische technische
@@ -31,12 +36,12 @@ unterschiedliche Arten: absolute Richtungsvorhersage pro Einzeltitel
 **Die ehrliche Antwort: Nein.** Phase 5 schlägt die Zufalls-Baseline nur
 bei 1 von 8 Symbolen, bei einer Overfitting-Lücke von ~27
 Accuracy-Punkten. Phase 6 zeigt ein etwas stärkeres Klassifikationssignal
-(58–59 % OOS-Accuracy vs. 52,7 % Zufall, Overfitting-Lücke auf ~13
-Punkte reduziert) — aber im echten Portfolio-Backtest widersprechen sich
-XGBoost (−33,1 %) und LightGBM (+6,4 %) im Vorzeichen, bei identischen
-Features und identischem Trainingsverfahren. Beide Phasen kommen
-unabhängig zum selben Schluss: **kein robustes, modellunabhängiges
-Signal** in diesem Feature-/Datensatz. Details:
+(58–59 % OOS-Accuracy vs. 52,7 % Zufalls-Baseline, Overfitting-Lücke auf
+~13 Punkte reduziert) — aber im echten Portfolio-Backtest widersprechen
+sich XGBoost (−33,1 %) und LightGBM (+6,4 %) im Vorzeichen, bei
+identischen Features und identischem Trainingsverfahren. Beide Phasen
+kommen unabhängig zum selben Schluss: **kein robustes,
+modellunabhängiges Signal** in diesem Feature-/Datensatz. Details:
 [docs/RESULTS.md](docs/RESULTS.md).
 
 **Warum man diesen Zahlen trauen kann, statt sie zu raten:** jedes
@@ -53,46 +58,48 @@ Modell "besser" als das andere.
 
 ## Architektur
 
+Das System ist in drei Ebenen entworfen. Der Mensch (CEO) trifft
+Richtungs- und Freigabeentscheidungen; ein Orchestrator-LLM zerlegt
+Aufgaben und beauftragt Worker; Worker-LLMs führen eng umrissene,
+verifizierbare Teilaufgaben aus. LLMs sind hier ein Werkzeug innerhalb
+eines fest verdrahteten Kontrollflusses — nicht die Kontrolllogik selbst.
+
 ```
-                          ┌───────────────────────┐
-                          │          CEO            │
-                          │  (Simon, Richtung/      │
-                          │   Freigabe-Urteil)       │
-                          └───────────▲─────────────┘
-                                      │ Decision-Mail
-                                      │ (nur: Geld / Recht / Strategie)
-                                      │
-                          ┌───────────┴─────────────┐
-                          │  Orchestrator / Manager   │
-                          │  (Claude Opus, Co-CEO)    │
-                          │  Task-Queue → Dispatch →  │
-                          │  Aggregation & Verifikation│
-                          └───────────┬──────────────┘
-                                      │ beauftragt (Schema-Contracts)
-       ┌───────────┬─────────────────┼─────────────────┬───────────────┐
-       ▼           ▼                 ▼                 ▼               ▼
- ┌──────────┐┌────────────┐┌──────────────┐┌────────────────┐┌────────────────┐
- │  data_   ││ feature_    ││ model_       ││ backtest_       ││  llm_trader     │
- │ pipeline ││ engineering ││ training     ││ runner          ││  (geplant,      │
- │(yfinance,││(13 Features,││(XGBoost /    ││(echte Order-    ││  A/B-Logging    │
- │ sichtbare││ Look-ahead- ││ LightGBM,    ││ Sequenz statt   ││  ML vs. LLM     │
- │ Lücken)  ││ Truncation- ││ Walk-Forward)││ Summenformel)   ││  Pflicht)       │
- │          ││ getestet)   ││              ││                 ││                 │
- └────┬─────┘└──────┬──────┘└──────┬───────┘└───────┬─────────┘└────────┬────────┘
-      │             │              │                │                    │
-      └─────────────┴──────┬───────┴────────────────┴────────────────────┘
-                            │ validierte Outputs (Signal-Contract)
-                            ▼
-                   ┌──────────────────────┐
-                   │   core/broker_sim     │
-                   │   core/portfolio      │
-                   │ (einzige Order-       │
-                   │  Ausführungsstelle,   │
-                   │  Kosten eingepreist)  │
-                   └──────────┬───────────┘
-                              │ Reports, Metriken (docs/reports/, docs/RESULTS.md)
-                              ▼
-                   zurück an Orchestrator → ggf. Decision-Mail an CEO
+                    ┌─────────────────────────────┐
+                    │             CEO             │
+                    │  (Richtung / Freigabe-Urteil)│
+                    └──────────────┬──────────────┘
+                                   │ Decision-Mail
+                                   │ (nur: Geld / Recht / Strategie)
+                    ┌──────────────┴──────────────┐
+                    │    Orchestrator / Manager    │
+                    │  Task-Queue → Dispatch →      │
+                    │  Aggregation & Verifikation   │
+                    └──────────────┬──────────────┘
+                                   │ beauftragt (Schema-Contracts)
+      ┌──────────┬────────────────┼────────────────┬──────────────┐
+      ▼          ▼                ▼                ▼              ▼
+ ┌─────────┐┌───────────┐┌─────────────┐┌───────────────┐┌───────────────┐
+ │  data_  ││ feature_  ││   model_    ││   backtest_   ││  llm_trader   │
+ │pipeline ││engineering││  training   ││    runner     ││  (geplant,    │
+ │(yfinance││(13 Feat., ││ (XGBoost /  ││(echte Order-  ││  A/B-Logging  │
+ │ Lücken  ││ Look-ahead││ LightGBM,   ││ Sequenz statt ││  ML vs. LLM   │
+ │sichtbar)││ getestet) ││Walk-Forward)││ Summenformel) ││   Pflicht)    │
+ └────┬────┘└─────┬─────┘└──────┬──────┘└───────┬───────┘└───────┬───────┘
+      │           │             │               │                │
+      └───────────┴──────┬──────┴───────────────┴────────────────┘
+                         │ validierte Outputs (Signal-Contract)
+                         ▼
+              ┌────────────────────────┐
+              │     core/broker_sim     │
+              │     core/portfolio      │
+              │ (einzige Order-Ausführ-  │
+              │  ungsstelle, Kosten      │
+              │  eingepreist)            │
+              └───────────┬────────────┘
+                          │ Reports, Metriken (docs/reports/, docs/RESULTS.md)
+                          ▼
+              zurück an Orchestrator → ggf. Decision-Mail an CEO
 ```
 
 Vollständiges Architektur-Dokument mit Layer-Beschreibung und
