@@ -1,0 +1,29 @@
+[project]
+name = "trading-ai"
+version = "0.1.0"
+description = "Multi-agent paper-trading system: deterministic Python orchestration with LLM-assisted trade decisions, benchmarked against pure ML signals."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "pandas>=2.2",
+    "xgboost>=2.0",
+    "lightgbm>=4.3",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["orchestrator*", "workers*", "core*", "config*"]
