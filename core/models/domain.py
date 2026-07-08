@@ -7,16 +7,18 @@ Contract:
     Damit vermeiden wir Schema-Drift zwischen Modulen, die dieselben
     Konzepte referenzieren.
 
-    Phase 1 fuehrt nur die Modelle ein, die core.portfolio und
-    core.broker_sim tatsaechlich brauchen: `Order`, `Fill`,
-    `OrderRejection`, `Position`. `Signal` (fuer model_training /
-    backtest_runner) kommt erst, wenn der erste Worker es braucht.
+    Phase 1 fuehrte die Modelle ein, die core.portfolio und
+    core.broker_sim brauchen: `Order`, `Fill`, `OrderRejection`,
+    `Position`. Phase 2 (workers/data_pipeline.py) ergaenzt `MarketBar`
+    und `DataGap` fuer validierte OHLCV-Zeitreihen. `Signal` (fuer
+    model_training / backtest_runner) kommt erst, wenn der erste
+    Worker es braucht.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class Side(str, Enum):
@@ -88,3 +90,78 @@ class Position(BaseModel):
     symbol: str
     quantity: float = Field(ge=0, default=0.0)
     avg_price: float = Field(ge=0, default=0.0)
+
+
+class MarketBar(BaseModel):
+    """Ein OHLCV-Balken fuer ein Symbol/Intervall, erzeugt von
+    workers.data_pipeline.
+
+    `is_gap=True` markiert einen Balken, fuer den keine verlaesslichen
+    OHLCV-Werte vorliegen (z. B. eine NaN-Zeile aus der Datenquelle).
+    In diesem Fall sind alle OHLCV-Felder `None` — es werden NIE Werte
+    erfunden, um eine Luecke zu fuellen (siehe ADR-0004). Ein
+    Nicht-Luecken-Balken (`is_gap=False`) muss dagegen vollstaendige,
+    plausible OHLCV-Werte tragen. Diese Zweiteilung wird strukturell
+    per model_validator erzwungen, nicht nur per Konvention.
+    """
+
+    symbol: str
+    timestamp: datetime
+    open: float | None = Field(default=None, gt=0)
+    high: float | None = Field(default=None, gt=0)
+    low: float | None = Field(default=None, gt=0)
+    close: float | None = Field(default=None, gt=0)
+    volume: float | None = Field(default=None, ge=0)
+    is_gap: bool = False
+
+    @field_validator("symbol")
+    @classmethod
+    def symbol_must_be_uppercase(cls, v: str) -> str:
+        if v != v.upper():
+            raise ValueError("symbol must be uppercase")
+        return v
+
+    @field_validator("timestamp")
+    @classmethod
+    def timestamp_must_be_tz_aware(cls, v: datetime) -> datetime:
+        if v.tzinfo is None:
+            raise ValueError("timestamp must be timezone-aware (UTC)")
+        if v > datetime.now(timezone.utc):
+            raise ValueError("timestamp must not be in the future")
+        return v
+
+    @model_validator(mode="after")
+    def ohlcv_consistency(self) -> "MarketBar":
+        fields = (self.open, self.high, self.low, self.close, self.volume)
+        if self.is_gap:
+            if any(f is not None for f in fields):
+                raise ValueError("gap bar (is_gap=True) must not carry OHLCV values")
+            return self
+
+        if any(f is None for f in fields):
+            raise ValueError("non-gap bar (is_gap=False) requires all OHLCV values")
+        if self.high < self.low:
+            raise ValueError("high must be >= low")
+        return self
+
+
+class DataGap(BaseModel):
+    """Erkannter zeitlicher Sprung zwischen zwei aufeinanderfolgenden
+    echten Balken eines Symbols (Differenz > 1 Intervall).
+
+    Grobe, kalender-unbewusste Schaetzung (siehe ADR-0004) — unterscheidet
+    nicht zwischen regulaerem Marktschluss (Wochenende, Feiertag) und
+    einem tatsaechlichen Datenqualitaetsproblem. Dient ausschliesslich
+    dazu, Luecken sichtbar statt still zu machen.
+    """
+
+    symbol: str
+    after: datetime
+    before: datetime
+    missing_intervals: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def before_after_ordered(self) -> "DataGap":
+        if self.before <= self.after:
+            raise ValueError("before must be after 'after'")
+        return self
