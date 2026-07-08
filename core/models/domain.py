@@ -10,11 +10,14 @@ Contract:
     Phase 1 fuehrte die Modelle ein, die core.portfolio und
     core.broker_sim brauchen: `Order`, `Fill`, `OrderRejection`,
     `Position`. Phase 2 (workers/data_pipeline.py) ergaenzt `MarketBar`
-    und `DataGap` fuer validierte OHLCV-Zeitreihen. `Signal` (fuer
-    model_training / backtest_runner) kommt erst, wenn der erste
-    Worker es braucht.
+    und `DataGap` fuer validierte OHLCV-Zeitreihen. Phase 3
+    (workers/feature_engineering.py) ergaenzt `FeatureRow` -- geteilt
+    mit Phase 4 (workers/model_training.py), das `features` als `X`
+    und `label` als `y` konsumiert. `Signal` (fuer backtest_runner)
+    kommt erst, wenn der erste Worker es braucht.
 """
 
+import math
 from datetime import datetime, timezone
 from enum import Enum
 
@@ -164,4 +167,62 @@ class DataGap(BaseModel):
     def before_after_ordered(self) -> "DataGap":
         if self.before <= self.after:
             raise ValueError("before must be after 'after'")
+        return self
+
+
+class FeatureRow(BaseModel):
+    """Ein Feature-Vektor + Label fuer einen einzelnen Zeitpunkt,
+    erzeugt von workers.feature_engineering und konsumiert von
+    workers.model_training (siehe ADR-0005).
+
+    `features` und `label`/`forward_return` sind strukturell getrennte
+    Felder -- es gibt keinen Weg, das Label versehentlich als Feature
+    zu benutzen, ausser durch aktives Umschreiben dieses Schemas.
+    `label=None` bedeutet: dieser Punkt ist von Training/Evaluation
+    ausgeschlossen (neutrale Zone oder kein Forward-Preis verfuegbar
+    -- siehe ADR-0005), nicht "unbekannter Wert, der geschaetzt werden
+    muss".
+    """
+
+    symbol: str
+    timestamp: datetime
+    features: dict[str, float]
+    label: int | None = Field(default=None)
+    forward_return: float | None = Field(default=None)
+
+    @field_validator("symbol")
+    @classmethod
+    def symbol_must_be_uppercase(cls, v: str) -> str:
+        if v != v.upper():
+            raise ValueError("symbol must be uppercase")
+        return v
+
+    @field_validator("label")
+    @classmethod
+    def label_must_be_binary_or_none(cls, v: int | None) -> int | None:
+        if v is not None and v not in (0, 1):
+            raise ValueError("label must be 0, 1, or None")
+        return v
+
+    @field_validator("features")
+    @classmethod
+    def features_must_not_be_empty_and_finite(cls, v: dict[str, float]) -> dict[str, float]:
+        if not v:
+            raise ValueError("features must not be empty")
+        for name, value in v.items():
+            if not math.isfinite(value):
+                raise ValueError(f"feature {name!r} must be finite, got {value}")
+        return v
+
+    @field_validator("forward_return")
+    @classmethod
+    def forward_return_must_be_finite(cls, v: float | None) -> float | None:
+        if v is not None and not math.isfinite(v):
+            raise ValueError(f"forward_return must be finite, got {v}")
+        return v
+
+    @model_validator(mode="after")
+    def label_requires_forward_return(self) -> "FeatureRow":
+        if self.label is not None and self.forward_return is None:
+            raise ValueError("a non-null label requires a non-null forward_return")
         return self
