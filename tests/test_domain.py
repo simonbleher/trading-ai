@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 
-from core.models.domain import DataGap, MarketBar, Order, Side
+from core.models.domain import DataGap, MarketBar, Order, Side, Signal
 
 NOW = datetime(2026, 7, 8, tzinfo=timezone.utc)
 
@@ -97,3 +97,19 @@ def test_data_gap_requires_before_after_after():
 def test_data_gap_accepts_valid_payload():
     gap = DataGap(symbol="AAPL", after=NOW, before=NOW + timedelta(hours=2), missing_intervals=1)
     assert gap.missing_intervals == 1
+
+
+def test_signal_accepts_valid_payload():
+    signal = Signal(symbol="AAPL", timestamp=NOW, prediction=1)
+    assert signal.symbol == "AAPL"
+    assert signal.prediction == 1
+
+
+def test_signal_symbol_must_be_uppercase():
+    with pytest.raises(ValidationError):
+        Signal(symbol="aapl", timestamp=NOW, prediction=1)
+
+
+def test_signal_prediction_must_be_binary():
+    with pytest.raises(ValidationError):
+        Signal(symbol="AAPL", timestamp=NOW, prediction=2)

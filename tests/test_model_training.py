@@ -265,6 +265,7 @@ def test_output_rejects_fold_count_mismatch_on_direct_construction():
             beats_always_long_baseline=True,
             beats_random_baseline=True,
             feature_importances={},
+            oos_signals=[],
             model_path="models/x.joblib",
             trained_at=T0,
         )
@@ -275,3 +276,58 @@ def test_excluded_unlabeled_rows_are_counted_not_silently_dropped(tmp_path):
     tail = [make_row(120 + i, label=None, forward_return=None) for i in range(5)]
     output = run(make_input(rows + tail, n_splits=4), models_dir=tmp_path)
     assert output.excluded_unlabeled_rows == 5
+
+
+# --- oos_signals (ADR-0007: feeds workers.backtest_runner) ---
+
+
+def test_oos_signals_count_matches_sum_of_fold_test_sizes(tmp_path):
+    rows = make_learnable_rows(120)
+    output = run(make_input(rows, n_splits=4), models_dir=tmp_path)
+    assert len(output.oos_signals) == sum(f.n_test for f in output.folds)
+
+
+def test_oos_signals_are_chronological_and_reference_the_correct_symbol(tmp_path):
+    rows = make_learnable_rows(120, symbol="MSFT")
+    output = run(make_input(rows, n_splits=4), models_dir=tmp_path)
+
+    timestamps = [s.timestamp for s in output.oos_signals]
+    assert timestamps == sorted(timestamps)
+    assert all(s.symbol == "MSFT" for s in output.oos_signals)
+    assert all(s.prediction in (0, 1) for s in output.oos_signals)
+
+
+def test_output_rejects_oos_signals_count_mismatch_on_direct_construction():
+    metrics = StrategyMetrics(accuracy=1, precision=1, recall=1, f1=1, n_trades=0)
+    fold = FoldMetrics(
+        fold=0,
+        train_start=T0,
+        train_end=T0 + timedelta(hours=1),
+        test_start=T0 + timedelta(hours=2),
+        test_end=T0 + timedelta(hours=3),
+        n_train=10,
+        n_test=5,
+        in_sample=metrics,
+        out_of_sample=metrics,
+    )
+    with pytest.raises(ValidationError):
+        ModelTrainingOutput(
+            symbol="AAPL",
+            model_type="xgboost",
+            n_splits=1,
+            cost_bps_round_trip=30.0,
+            excluded_unlabeled_rows=0,
+            folds=[fold],
+            baseline_always_long_oos=metrics,
+            baseline_random_oos=metrics,
+            in_sample_aggregate=metrics,
+            oos_aggregate=metrics,
+            overfitting_gap_accuracy=0.0,
+            overfitting_gap_return=0.0,
+            beats_always_long_baseline=True,
+            beats_random_baseline=True,
+            feature_importances={},
+            oos_signals=[],  # fold.n_test == 5, but 0 signals given
+            model_path="models/x.joblib",
+            trained_at=T0,
+        )

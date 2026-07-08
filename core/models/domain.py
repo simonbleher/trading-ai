@@ -13,13 +13,17 @@ Contract:
     und `DataGap` fuer validierte OHLCV-Zeitreihen. Phase 3
     (workers/feature_engineering.py) ergaenzt `FeatureRow` -- geteilt
     mit Phase 4 (workers/model_training.py), das `features` als `X`
-    und `label` als `y` konsumiert. `Signal` (fuer backtest_runner)
-    kommt erst, wenn der erste Worker es braucht.
+    und `label` als `y` konsumiert. Phase 5 (workers/backtest_runner.py)
+    ergaenzt `Signal` -- die walk-forward Out-of-sample-Vorhersagen aus
+    `workers.model_training.ModelTrainingOutput.oos_signals`, die
+    `backtest_runner` in echte Orders gegen `core.broker_sim` uebersetzt
+    (siehe ADR-0007).
 """
 
 import math
 from datetime import datetime, timezone
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -226,3 +230,25 @@ class FeatureRow(BaseModel):
         if self.label is not None and self.forward_return is None:
             raise ValueError("a non-null label requires a non-null forward_return")
         return self
+
+
+class Signal(BaseModel):
+    """Eine walk-forward Out-of-sample-Vorhersage fuer einen Zeitpunkt,
+    erzeugt von workers.model_training (`ModelTrainingOutput.oos_signals`)
+    und konsumiert von workers.backtest_runner (siehe ADR-0007).
+
+    `prediction` ist dieselbe Long-only-Semantik wie `FeatureRow.label`
+    (ADR-0005/0006): `1` = Long-Signal, `0` = Cash halten, nie ein
+    simuliertes Short.
+    """
+
+    symbol: str
+    timestamp: datetime
+    prediction: Literal[0, 1]
+
+    @field_validator("symbol")
+    @classmethod
+    def symbol_must_be_uppercase(cls, v: str) -> str:
+        if v != v.upper():
+            raise ValueError("symbol must be uppercase")
+        return v

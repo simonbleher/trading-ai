@@ -10,7 +10,11 @@ Contract (siehe docs/agents/worker-contract.md, ADR-0006):
         Modell-Artefakt, Walk-Forward-Fold-Metriken (In-sample UND
         Out-of-sample nebeneinander), zwei Baselines (immer-long,
         Zufall) auf denselben OOS-Fenstern, Overfitting-Luecke,
-        Feature-Importances.
+        Feature-Importances, und `oos_signals` -- die walk-forward
+        Out-of-sample-Vorhersagen als `core.models.domain.Signal`-Liste
+        (chronologisch, eine pro getesteter Zeile), die
+        workers.backtest_runner in echte Orders gegen core.broker_sim
+        uebersetzt (siehe ADR-0007).
     Validierung: Zeilen gehoeren zu genau einem Symbol, sind
         chronologisch sortiert/duplikatfrei, tragen alle exakt dieselben
         Feature-Keys; genug gelabelte Zeilen fuer die gewuenschte
@@ -56,7 +60,7 @@ from pydantic import BaseModel, Field, model_validator
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from sklearn.model_selection import TimeSeriesSplit
 
-from core.models.domain import FeatureRow
+from core.models.domain import FeatureRow, Signal
 
 DEFAULT_MODELS_DIR = Path("models")
 _BPS = 10_000.0
@@ -152,6 +156,7 @@ class ModelTrainingOutput(BaseModel):
     beats_always_long_baseline: bool
     beats_random_baseline: bool
     feature_importances: dict[str, float]
+    oos_signals: list[Signal]
     model_path: str
     trained_at: datetime
 
@@ -160,6 +165,15 @@ class ModelTrainingOutput(BaseModel):
         if len(self.folds) != self.n_splits:
             raise ValueError(
                 f"expected exactly {self.n_splits} FoldMetrics entries, got {len(self.folds)}"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def oos_signals_match_tested_row_count(self) -> "ModelTrainingOutput":
+        expected = sum(f.n_test for f in self.folds)
+        if len(self.oos_signals) != expected:
+            raise ValueError(
+                f"expected {expected} oos_signals (sum of fold n_test), got {len(self.oos_signals)}"
             )
         return self
 
@@ -214,6 +228,12 @@ def run(payload: ModelTrainingInput, models_dir: Path | None = None) -> ModelTra
     )
     in_sample_aggregate = folds[-1].in_sample
 
+    oos_signals = [
+        Signal(symbol=symbol, timestamp=row.timestamp, prediction=int(pred))
+        for row, pred, tested in zip(labeled_rows, oos_pred, tested_mask)
+        if tested
+    ]
+
     always_long_pred = np.ones(tested_mask.sum(), dtype=int)
     baseline_always_long_oos = _strategy_metrics(
         y[tested_mask], always_long_pred, forward_returns[tested_mask], cost_frac
@@ -253,6 +273,7 @@ def run(payload: ModelTrainingInput, models_dir: Path | None = None) -> ModelTra
         > baseline_always_long_oos.cumulative_net_return,
         beats_random_baseline=oos_aggregate.cumulative_net_return > baseline_random_oos.cumulative_net_return,
         feature_importances=feature_importances,
+        oos_signals=oos_signals,
         model_path=str(model_path),
         trained_at=trained_at,
     )

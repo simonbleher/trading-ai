@@ -32,9 +32,13 @@ data/processed/
 *.csv
 !tests/fixtures/**/*.csv
 *.parquet
-models/*.pkl
-models/*.joblib
+models/**/*.pkl
+models/**/*.joblib
 *.log
+
+# --- Regenerable large raw report dumps (see docs/reports/*.md for the
+# committed, human-readable report; regenerate via scripts/run_oos_report.py) ---
+docs/reports/*.json
 
 # --- Editors / OS ---
 .vscode/
