@@ -102,14 +102,48 @@ Für jede Phase gilt diese Reihenfolge, ohne Ausnahme:
 
 - **Phase 0:** Gerüst, Doku, Contracts, CI, Tests-Ordner. Keine
   Trading-Logik, keine Modelle, kein Broker.
-- **Phase 1 (dieser Commit):** Paper-Broker-Engine (`core/broker_sim.py`
-  + `core/portfolio.py`). Deterministische, long-only Order-Ausführung
+- **Phase 1:** Paper-Broker-Engine (`core/broker_sim.py` +
+  `core/portfolio.py`). Deterministische, long-only Order-Ausführung
   mit konfigurierbaren, standardmäßig realistischen Transaktionskosten
   (siehe [ADR-0003](docs/decisions/ADR-0003-transaction-cost-defaults.md)).
   Cash-/Positions-Buchhaltung, realisierter/unrealisierter PnL und
   Equity-Curve sind vollständig getestet.
-- **Vorschlag Phase 2:** `workers/data_pipeline.py` — lesende
-  Marktdaten-Ingestion (siehe ADR-0002), weil `backtest_runner` und
-  `feature_engineering` echte Preiszeitreihen brauchen, um
-  `core/broker_sim.py` mit `market_price`-Werten aus echten Daten statt
-  Testfixtures zu füttern.
+- **Phase 2:** `workers/data_pipeline.py` + `workers/data_sources/` —
+  lesende Marktdaten-Ingestion über ein Adapter-Interface
+  (`YFinanceDataSource`), sichtbare statt stillschweigend gefüllte
+  Datenlücken (siehe [ADR-0004](docs/decisions/ADR-0004-market-data-source-adapter.md)).
+- **Phase 3:** `workers/feature_engineering.py` — 13 interpretierbare,
+  look-ahead-sichere Features, binäres Klassifikations-Label mit
+  kosten-basierter neutraler Zone (siehe
+  [ADR-0005](docs/decisions/ADR-0005-feature-set-and-label-design.md)).
+- **Phase 4:** `workers/model_training.py` — walk-forward-validiertes
+  XGBoost/LightGBM-Training, zwei Baselines (Immer-Long, Zufall),
+  Overfitting-Lücke als Pflichtfeld (siehe
+  [ADR-0006](docs/decisions/ADR-0006-model-training-walk-forward-and-baselines.md)).
+  Mechanik an synthetischen Daten verifiziert — echte
+  Trading-Performance war zu diesem Zeitpunkt noch offen.
+- **Phase 5 (dieser Commit):** `workers/backtest_runner.py` —
+  verdrahtet `model_training`-Signale (`Signal`, neu in
+  `core/models/domain.py`) gegen den echten `core.broker_sim`/
+  `core.portfolio` (sequentielle Long-only-Ausführung, siehe
+  [ADR-0007](docs/decisions/ADR-0007-backtest-runner-execution-model.md)).
+  Erster echter OOS-Backtest auf ~2 Jahren realen 1h-Daten, 8 Symbole
+  (AAPL, MSFT, SPY, QQQ, NVDA, AMZN, GLD, TLT) — vollständiger Report:
+  [docs/reports/phase-5-oos-backtest.md](docs/reports/phase-5-oos-backtest.md).
+  **Ehrliches Ergebnis:** das Modell schlägt die Zufalls-Baseline
+  out-of-sample nur bei 1 von 8 Symbolen (TLT); die Overfitting-Lücke
+  ist mit ~27 Accuracy-Punkten groß und über alle Symbole/Modelltypen
+  konsistent. Aktuelles Feature-Set/Horizont/Modell liefert **kein**
+  robustes, tragfähiges Handelssignal auf stündlichen Einzeltitel-/
+  ETF-Daten.
+- **Vorschlag Phase 6:** kein Hyperparameter-Tuning auf demselben
+  Setup (verschärft nur das bereits sichtbare Overfitting). Stattdessen
+  zuerst ein Konfidenz-Filter (`predict_proba` statt `predict`, nur
+  hochkonviktionierte Vorhersagen handeln) auf dem bestehenden
+  Feature-Set testen — schnell und günstig umsetzbar. Parallel dazu die
+  Positionsgröße im Backtest realistisch machen (`position_fraction`
+  deutlich unter 1.0 statt volle Wiederanlage pro Trade), damit
+  Rendite-/Drawdown-Zahlen nicht durch reines Compounding-Risiko
+  verzerrt werden. Details und weitere Optionen (längerer Horizont,
+  cross-sektionaler Ansatz) siehe Empfehlungsabschnitt im
+  Phase-5-Report.
