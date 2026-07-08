@@ -100,9 +100,11 @@ Es gibt in diesem Repo keinen Code-Pfad zu einem echten Broker. Siehe
 
 ## Phasenplan (grob, wird per ADR verfeinert)
 
-- **Phase 0** (dieser Commit): Gerüst, Doku, Contracts, CI.
-- **Phase 1**: Paper-Broker-Engine (`core/broker_sim.py`,
-  `core/portfolio.py`) — Fundament für alles Weitere.
+- **Phase 0**: Gerüst, Doku, Contracts, CI.
+- **Phase 1** (dieser Commit): Paper-Broker-Engine (`core/broker_sim.py`,
+  `core/portfolio.py`) — Fundament für alles Weitere. Long-only,
+  deterministisch, konfigurierbare Transaktionskosten (Default nicht
+  null, siehe [ADR-0003](decisions/ADR-0003-transaction-cost-defaults.md)).
 - **Phase 2+**: Data Pipeline, Feature Engineering, Model Training,
   Backtest Runner, LLM Trader mit A/B-Logging, Orchestrator/Decision-Mail
   via Gmail-MCP. Reihenfolge wird nach Phase 1 per ADR festgelegt.
