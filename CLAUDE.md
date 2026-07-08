@@ -136,14 +136,44 @@ Für jede Phase gilt diese Reihenfolge, ohne Ausnahme:
   konsistent. Aktuelles Feature-Set/Horizont/Modell liefert **kein**
   robustes, tragfähiges Handelssignal auf stündlichen Einzeltitel-/
   ETF-Daten.
-- **Vorschlag Phase 6:** kein Hyperparameter-Tuning auf demselben
-  Setup (verschärft nur das bereits sichtbare Overfitting). Stattdessen
-  zuerst ein Konfidenz-Filter (`predict_proba` statt `predict`, nur
-  hochkonviktionierte Vorhersagen handeln) auf dem bestehenden
-  Feature-Set testen — schnell und günstig umsetzbar. Parallel dazu die
-  Positionsgröße im Backtest realistisch machen (`position_fraction`
-  deutlich unter 1.0 statt volle Wiederanlage pro Trade), damit
-  Rendite-/Drawdown-Zahlen nicht durch reines Compounding-Risiko
-  verzerrt werden. Details und weitere Optionen (längerer Horizont,
-  cross-sektionaler Ansatz) siehe Empfehlungsabschnitt im
-  Phase-5-Report.
+- **Phase 6 (dieser Commit):** Ansatzwechsel von absoluter
+  Richtungsvorhersage zu cross-sektionalem Ranking —
+  `workers/cross_sectional_features.py` (Tages-Resampling, gemeinsamer
+  Handelskalender über 8 Symbole, 13 Features inkl. 2 neuer
+  Cross-Sektional-Features, Top-N-Ranking-Label statt absoluter
+  Richtung, siehe [ADR-0009](docs/decisions/ADR-0009-cross-sectional-feature-and-label-design.md)),
+  `workers/cross_sectional_model_training.py` (gepoolter Klassifikator
+  über alle Symbole, datums-gruppierte Walk-Forward-Splits, Zufalls-
+  Baseline mit realistischer Basisrate statt fixem p=0.5),
+  `workers/cross_sectional_backtest_runner.py` (ein Portfolio für alle
+  Symbole gleichzeitig, periodisches gleichgewichtetes Rebalancing,
+  siehe [ADR-0010](docs/decisions/ADR-0010-cross-sectional-backtest-execution-model.md)).
+  Zusätzlich: gleichgewichtete Positionsgrößen statt 100 %-Wiederanlage
+  pro Trade (siehe [ADR-0008](docs/decisions/ADR-0008-equal-weight-position-sizing.md)),
+  behebt den in Phase 5 dokumentierten Compounding-Risiko-Verzerrer.
+  Vollständiger Report auf denselben ~2 Jahren realer 1h-Daten, 8
+  Symbolen, resampled zu 500 gemeinsamen Handelstagen:
+  [docs/reports/phase-6-cross-sectional-backtest.md](docs/reports/phase-6-cross-sectional-backtest.md).
+  **Ehrliches Ergebnis:** kein robustes, modellunabhängiges
+  Handelssignal — XGBoost und LightGBM widersprechen sich im Vorzeichen
+  des echten Backtest-Ergebnisses (-33,1 % vs. +6,4 % über 18 Monate
+  OOS), obwohl beide eine leicht höhere OOS-Klassifikations-Genauigkeit
+  als Zufall zeigen (58–59 % vs. 52,7 %) und die Overfitting-Lücke
+  kleiner ist als in Phase 5 (~13 statt ~27 Punkte). Ranking-Genauigkeit
+  übersetzt sich nicht zuverlässig in Rendite; die Pro-Trade-Sharpe-Ratio
+  ist bei allen gehandelten Varianten (beide Modelle und Zufall)
+  negativ. Der Positionsgrößen-Fix wirkt wie beabsichtigt (Drawdowns
+  16–34 % statt 47–75 % in Phase 5).
+- **Vorschlag Phase 7:** zwei Phasen (absolute Richtung, cross-
+  sektionales Ranking) ohne robustes, modellunabhängiges Signal auf
+  generischen technischen Preis-/Volumen-Features — ein drittes Drehen
+  an denselben Stellschrauben (anderer Horizont, anderes Top-N, weitere
+  Modelltypen) wäre Meta-Overfitting auf Phasenebene. Empfehlung: die
+  generische-technische-Signal-Suche auf diesem Datensatz als
+  abgeschlossen behandeln und stattdessen den bereits vorgesehenen
+  `llm_trader`-Baustein (mit verpflichtendem ML-vs-LLM-A/B-Logging,
+  siehe Architektur-Dokument) angehen — verglichen gegen dieselbe
+  ehrliche Baseline (gleichgewichteter Korb). Eine fundamental andere,
+  orthogonale Datenquelle (Makro-/Fundamental-/Cross-Asset-Daten statt
+  weiterer Preis-Transformationen) bleibt als spätere, größere Option
+  vorgemerkt. Details siehe Empfehlungsabschnitt im Phase-6-Report.
