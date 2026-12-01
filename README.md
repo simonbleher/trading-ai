@@ -121,7 +121,7 @@ A/B-Logging-Prinzip: [docs/architecture.md](docs/architecture.md).
 | 6 | `workers/cross_sectional_*.py` | Ranking-Ansatz — stärkeres Klassifikationssignal, aber Modell-Vorzeichen-Disagreement im echten Backtest |
 | 7 (Vorschlag) | `workers/llm_trader.py` | LLM-Trader mit ML-vs-LLM-A/B-Logging gegen dieselbe Korb-Baseline |
 
-Details je Phase: [.claude/CLAUDE.md](.claude/CLAUDE.md#aktueller-stand). Volle
+Details je Phase: [docs/reports/](docs/reports/). Volle
 Ergebnis-Synthese: [docs/RESULTS.md](docs/RESULTS.md). Alle
 Architekturentscheidungen: [docs/decisions/](docs/decisions/) (10 ADRs,
 Index: [docs/decisions/README.md](docs/decisions/README.md)).
@@ -179,7 +179,6 @@ tests/          pytest-Suite
 
 ## Weiterführende Dokumentation
 
-- Projektregeln, Rollen, Git-/Phasen-Workflow: [.claude/CLAUDE.md](.claude/CLAUDE.md)
 - Architektur & Datenfluss (vollständig): [docs/architecture.md](docs/architecture.md)
 - Worker-Contract-Vorlage: [docs/agents/worker-contract.md](docs/agents/worker-contract.md)
 - Alle Architekturentscheidungen (10 ADRs): [docs/decisions/](docs/decisions/)
