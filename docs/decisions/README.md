@@ -3,7 +3,7 @@
 Alle Entscheidungen mit technischer Tragweite werden als ADR
 dokumentiert (Format: [ADR-template.md](ADR-template.md)). Bei
 Widersprüchen zwischen Code-Kommentaren und einer ADR gilt die ADR,
-bis sie per neuer ADR ersetzt wird (siehe [CLAUDE.md](../../CLAUDE.md)).
+bis sie per neuer ADR ersetzt wird (siehe [.claude/CLAUDE.md](../../.claude/CLAUDE.md)).
 
 Alle 10 ADRs unten haben Status **Accepted**, keine ist superseded oder
 deprecated. Jede wurde vom Manager (Claude) als technische

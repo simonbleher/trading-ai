@@ -9,6 +9,9 @@ Forschungsfrage sauber beantworten.
 privates Projekt für persönlichen/familiären Gebrauch (siehe
 [ADR-0002](docs/decisions/ADR-0002-paper-trading-only.md)).
 
+Eine interaktive Übersicht der Pipeline und der Ergebnisse steht auf
+[simon-bleher.de](https://simon-bleher.de/#trading).
+
 ## Kurzfassung (90 Sekunden)
 
 **Was es architektonisch ist:** Die Architektur ist bewusst als
@@ -118,7 +121,7 @@ A/B-Logging-Prinzip: [docs/architecture.md](docs/architecture.md).
 | 6 | `workers/cross_sectional_*.py` | Ranking-Ansatz — stärkeres Klassifikationssignal, aber Modell-Vorzeichen-Disagreement im echten Backtest |
 | 7 (Vorschlag) | `workers/llm_trader.py` | LLM-Trader mit ML-vs-LLM-A/B-Logging gegen dieselbe Korb-Baseline |
 
-Details je Phase: [CLAUDE.md](CLAUDE.md#aktueller-stand). Volle
+Details je Phase: [docs/reports/](docs/reports/). Volle
 Ergebnis-Synthese: [docs/RESULTS.md](docs/RESULTS.md). Alle
 Architekturentscheidungen: [docs/decisions/](docs/decisions/) (10 ADRs,
 Index: [docs/decisions/README.md](docs/decisions/README.md)).
@@ -176,7 +179,6 @@ tests/          pytest-Suite
 
 ## Weiterführende Dokumentation
 
-- Projektregeln, Rollen, Git-/Phasen-Workflow: [CLAUDE.md](CLAUDE.md)
 - Architektur & Datenfluss (vollständig): [docs/architecture.md](docs/architecture.md)
 - Worker-Contract-Vorlage: [docs/agents/worker-contract.md](docs/agents/worker-contract.md)
 - Alle Architekturentscheidungen (10 ADRs): [docs/decisions/](docs/decisions/)
@@ -217,3 +219,7 @@ Offen benannt, nicht verschwiegen:
   nicht-getunte Defaults (ADR-0006) — Tuning auf einer ohnehin knappen
   Out-of-sample-Fläche würde selbst zu Overfitting auf Phasenebene
   führen, nur eine Ebene höher.
+
+## Lizenz
+
+[MIT](LICENSE)

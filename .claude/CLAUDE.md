@@ -27,13 +27,13 @@ Dokument gilt dieses Dokument, bis es per ADR geändert wird.
 | Layer | Wer | Aufgabe |
 |---|---|---|
 | CEO | Simon (Mensch) | Richtungs- und Freigabeentscheidungen |
-| Orchestrator/Manager | Claude (Opus), Co-CEO & Chef-Architekt | Liest Task-Queue → beauftragt Worker → aggregiert verifizierte Outputs → entscheidet, was CEO-Urteil braucht → schickt Decision-Mail |
+| Orchestrator/Manager | Claude (Opus) | Liest Task-Queue → beauftragt Worker → aggregiert verifizierte Outputs → entscheidet, was CEO-Urteil braucht → schickt Decision-Mail |
 | Worker | Claude (Sonnet), stateless | data_pipeline, feature_engineering, model_training, backtest_runner, llm_trader, report_writer/code_review |
 
 Start mit **einem** Manager. Erst bei nachweislicher Überlastung Split in
 Research- vs. Ops-Manager.
 
-### Eskalations-Regel (Co-CEO-Modus)
+### Eskalations-Regel
 
 Der Manager (Claude) trifft technische und architektonische
 Entscheidungen **eigenständig** und dokumentiert sie per ADR. Eskalation
@@ -122,7 +122,7 @@ Für jede Phase gilt diese Reihenfolge, ohne Ausnahme:
   [ADR-0006](docs/decisions/ADR-0006-model-training-walk-forward-and-baselines.md)).
   Mechanik an synthetischen Daten verifiziert — echte
   Trading-Performance war zu diesem Zeitpunkt noch offen.
-- **Phase 5 (dieser Commit):** `workers/backtest_runner.py` —
+- **Phase 5:** `workers/backtest_runner.py` —
   verdrahtet `model_training`-Signale (`Signal`, neu in
   `core/models/domain.py`) gegen den echten `core.broker_sim`/
   `core.portfolio` (sequentielle Long-only-Ausführung, siehe
@@ -136,7 +136,7 @@ Für jede Phase gilt diese Reihenfolge, ohne Ausnahme:
   konsistent. Aktuelles Feature-Set/Horizont/Modell liefert **kein**
   robustes, tragfähiges Handelssignal auf stündlichen Einzeltitel-/
   ETF-Daten.
-- **Phase 6 (dieser Commit):** Ansatzwechsel von absoluter
+- **Phase 6:** Ansatzwechsel von absoluter
   Richtungsvorhersage zu cross-sektionalem Ranking —
   `workers/cross_sectional_features.py` (Tages-Resampling, gemeinsamer
   Handelskalender über 8 Symbole, 13 Features inkl. 2 neuer
