@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Datum:** 2026-07-08
 - **Entscheider:** Manager (Claude) — technische Architekturentscheidung im
-  Rahmen der CEO-Vorgabe für Phase 6; keine CEO-Eskalation nötig (reine
+  Rahmen der Projektvorgabe für Phase 6; keine Eskalation nötig (reine
   Positionsgrößen-Mechanik, keine Kapital-/Risikolimit-Entscheidung im
   Sinne der Eskalationsregel aus CLAUDE.md — die Gesamtkapitalgröße
   selbst bleibt unverändert Paper-Trading-simuliert).

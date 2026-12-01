@@ -189,7 +189,7 @@ def test_a_day_missing_from_one_symbol_is_dropped_for_all_symbols():
     assert all(row.timestamp.date() != missing_date for row in output.rows)
 
 
-# --- look-ahead / truncation safety (CEO-Vorgabe, nicht verhandelbar) ---
+# --- look-ahead / truncation safety (Projektvorgabe, nicht verhandelbar) ---
 
 
 def test_truncation_all_features_including_cross_sectional_are_identical_to_full_run():

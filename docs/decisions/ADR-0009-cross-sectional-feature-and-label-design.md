@@ -3,9 +3,9 @@
 - **Status:** Accepted
 - **Datum:** 2026-07-08
 - **Entscheider:** Manager (Claude) — technische Architekturentscheidung
-  im Rahmen der CEO-Vorgabe für Phase 6 (Ansatzwechsel zu
-  Cross-Sektional-Ranking, längerer Horizont); keine CEO-Eskalation
-  nötig (Strategie-Pivot war bereits CEO-Vorgabe, die konkrete
+  im Rahmen der Projektvorgabe für Phase 6 (Ansatzwechsel zu
+  Cross-Sektional-Ranking, längerer Horizont); keine Eskalation
+  nötig (Strategie-Pivot war bereits Projektvorgabe, die konkrete
   Feature-/Label-Umsetzung ist Implementierungsdetail).
 
 ## Kontext
@@ -14,7 +14,7 @@ Phase 5 (`docs/reports/phase-5-oos-backtest.md`) hat gezeigt: absolute
 Richtungsvorhersage einzelner Titel auf 1h-Bars mit 6-Bar-Horizont
 (~1 Handelstag) liefert kein robustes Signal (schlägt Zufall nur bei
 1/8 Symbolen, ~27 Punkte Overfitting-Lücke, konsistent über alle
-Symbole/Modelle). Der CEO hat für Phase 6 einen fundamentalen
+Symbole/Modelle). Simon hat für Phase 6 einen fundamentalen
 Ansatzwechsel vorgegeben: cross-sektionales Ranking (relative Stärke
 innerhalb eines Korbs von 8 Titeln) statt absoluter Richtung, mit
 längerem Horizont (1–5 Handelstage statt Stunden).
@@ -22,7 +22,7 @@ längerem Horizont (1–5 Handelstage statt Stunden).
 Dieses ADR legt fest, wie `workers/cross_sectional_features.py` diesen
 Rahmen konkret umsetzt: Datengranularität, Horizont, Label-Definition,
 Feature-Set und Look-ahead-Schutz. Die Truncation-Test-Disziplin aus
-ADR-0005 gilt dabei unverändert und ist nicht verhandelbar (CEO-Vorgabe
+ADR-0005 gilt dabei unverändert und ist nicht verhandelbar (Projektvorgabe
 in der Phase-6-Aufgabenstellung).
 
 ## Entscheidung
@@ -57,7 +57,7 @@ eine bekannte, akzeptierte Vereinfachung (siehe Konsequenzen).
 
 `horizon_days` ist Input-Parameter (Default `5`), analog zu
 `horizon_bars` in ADR-0005. Begründung für 5 (statt 1–4) am unteren
-bis oberen Ende der CEO-Vorgabe (1–5 Handelstage):
+bis oberen Ende der Projektvorgabe (1–5 Handelstage):
 
 - Ein 1-Tages-Horizont wäre auf Tages-Bars vermutlich denselben
   Mikrostruktur-Rausch-Problemen ausgesetzt wie der 6-Bar/1h-Horizont
@@ -69,7 +69,7 @@ bis oberen Ende der CEO-Vorgabe (1–5 Handelstage):
   Historie (~500 Handelstage) zu wenigen, hochgradig überlappenden
   Trainingsbeispielen führen würde.
 - 5 Handelstage (eine Kalenderwoche) ist der längste Horizont innerhalb
-  der CEO-Vorgabe, der bei ~500 Handelstagen Historie noch ~100
+  der Projektvorgabe, der bei ~500 Handelstagen Historie noch ~100
   nicht-überlappende Rebalancing-Zyklen für den echten Backtest ergibt
   (ADR-0010) und gleichzeitig für das gepoolte Modelltraining (jeder
   Tag ist ein Trainingsbeispiel, siehe ADR unten) tausende Zeilen
@@ -126,7 +126,7 @@ jetzt ~2,5 Kalendermonate statt ~1,5 Handelswochen):
 
 Bewusst **entfernt** gegenüber ADR-0005 (Platz für die 2
 Cross-Sektional-Features, Feature-Set-Budget bleibt bei ~13,
-CEO-Vorgabe "klein und interpretierbar"): `high_low_range_pct` und
+Projektvorgabe "klein und interpretierbar"): `high_low_range_pct` und
 `close_open_pct` — beide waren Intrabar-Proxies, deren Aussagekraft auf
 Tagesebene (statt stündlich) geringer eingeschätzt wird als die neue
 Cross-Sektional-Information, die den eigentlichen Kern der
@@ -142,7 +142,7 @@ die daraus abgeleitete Rang-/Z-Score-Berechnung ebenfalls strukturell
 look-ahead-sicher: sie aggregiert nur "zum Zeitpunkt t bereits bekannte"
 Werte über die Symbol-Achse, nie über die Zeit-Achse in die Zukunft.
 
-**Truncation-Test-Erweiterung (nicht verhandelbar, CEO-Vorgabe):**
+**Truncation-Test-Erweiterung (nicht verhandelbar, Projektvorgabe):**
 Werden alle 8 Symbolreihen an einem gemeinsamen Cutoff-Tag `t`
 abgeschnitten, müssen alle Feature-Zeilen mit Zeitstempel `<= t`
 byte-identisch zum vollen Lauf sein — inklusive der beiden
@@ -169,7 +169,7 @@ Look-ahead zu riskieren.
 ## Alternativen (verworfen)
 
 - **Horizont von 20–60 Tagen (klassischer Momentum-Zeitraum)** —
-  verworfen für Phase 6: liegt außerhalb der CEO-Vorgabe (1–5
+  verworfen für Phase 6: liegt außerhalb der Projektvorgabe (1–5
   Handelstage) und würde bei ~500 Handelstagen Historie nur wenige
   Dutzend nicht-überlappende Rebalancing-Zyklen für den Backtest
   übriglassen — zu wenig, um Zufall von Signal zu unterscheiden.
@@ -190,7 +190,7 @@ Look-ahead zu riskieren.
   Risikofall für spätere, größere Symbol-Universen.
 - **Mehr als 2 Cross-Sektional-Features (z. B. auch Rang von
   `return_5d`, `volatility_20`)** — verworfen für Phase 6: das
-  Feature-Set soll klein bleiben (CEO-Vorgabe, wie ADR-0005); der
+  Feature-Set soll klein bleiben (Projektvorgabe, wie ADR-0005); der
   20-Tage-Momentum-Rang ist der am besten literaturgestützte
   Cross-Sektional-Faktor und wird zuerst sauber getestet, bevor weitere
   Cross-Sektional-Varianten hinzukommen.

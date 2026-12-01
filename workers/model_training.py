@@ -39,7 +39,7 @@ Contract (siehe docs/agents/worker-contract.md, ADR-0006):
     Baselines: `baseline_always_long_oos` (immer Long) und
     `baseline_random_oos` (fester Seed, p=0.5) werden auf denselben
     OOS-Testfenstern wie das Modell berechnet -- fairer Vergleich,
-    "Baseline zuerst" (CEO-Vorgabe). `beats_always_long_baseline`/
+    "Baseline zuerst" (Projektvorgabe). `beats_always_long_baseline`/
     `beats_random_baseline` sind explizite, verifizierbare Booleans.
 
     Determinismus: `random_seed` (Default 42) steuert sowohl die
@@ -123,7 +123,7 @@ class StrategyMetrics(BaseModel):
 
 class FoldMetrics(BaseModel):
     """Ein Walk-Forward-Fold: In-sample- und Out-of-sample-Metriken
-    nebeneinander (CEO-Vorgabe -- In-sample zaehlt nie als Erfolg, muss
+    nebeneinander (Projektvorgabe -- In-sample zaehlt nie als Erfolg, muss
     aber sichtbar bleiben)."""
 
     fold: int = Field(ge=0)

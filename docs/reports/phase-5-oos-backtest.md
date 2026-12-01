@@ -191,7 +191,7 @@ Signal-Rausch-Problem hin. Konkrete, priorisierte Optionen:
    Datentyp (z. B. Cross-Asset-/Makro-Features) prüfen, statt weiter am
    selben Ansatz zu justieren.
 
-Empfehlung an den CEO: **Option 2 (Konfidenz-Filter) zuerst**, weil sie
+Empfehlung: **Option 2 (Konfidenz-Filter) zuerst**, weil sie
 mit dem bestehenden Modell/Feature-Set in Tagen statt Wochen testbar
 ist und die schnellste, günstigste Antwort auf "gibt es doch einen
 nutzbaren Teilbereich des Signals" liefert, bevor größere

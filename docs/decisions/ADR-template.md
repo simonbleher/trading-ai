@@ -2,7 +2,7 @@
 
 - **Status:** Proposed | Accepted | Superseded by ADR-XXXX | Deprecated
 - **Datum:** YYYY-MM-DD
-- **Entscheider:** Manager (Claude) — technische Entscheidung, keine CEO-Eskalation nötig, sofern nicht anders vermerkt
+- **Entscheider:** Manager (Claude) — technische Entscheidung, keine Eskalation nötig, sofern nicht anders vermerkt
 
 ## Kontext
 

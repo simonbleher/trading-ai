@@ -3,13 +3,13 @@
 - **Status:** Accepted
 - **Datum:** 2026-07-08
 - **Entscheider:** Manager (Claude) — technische Architekturentscheidung
-  im Rahmen der CEO-Vorgaben für Phase 3 (Klassifikations-Target,
-  10–15 interpretierbare Features); keine CEO-Eskalation nötig, da
+  im Rahmen der Projektvorgaben für Phase 3 (Klassifikations-Target,
+  10–15 interpretierbare Features); keine Eskalation nötig, da
   reine Implementierungsdetails eines bereits vorgegebenen Rahmens.
 
 ## Kontext
 
-Der CEO hat für Phase 3/4 verbindlich vorgegeben:
+Simon hat für Phase 3/4 verbindlich vorgegeben:
 
 1. Prediction Target ist eine **Klassifikation** (steigt/fällt über
    einen definierten Horizont), binär oder mit neutraler Zone — Wahl
@@ -115,7 +115,7 @@ existiert.
   Bars, nicht Kalenderstunden — sonst würde ein Wochenend-Gap
   automatisch dazu führen, dass für Freitags-Bars kein Label
   existiert, obwohl die Daten (Montag-Bar) vorhanden sind. Diese
-  Abweichung von "nächste N Stunden" (CEO-Wortlaut) auf "nächste N
+  Abweichung von "nächste N Stunden" (Wortlaut der Vorgabe) auf "nächste N
   echte Bars" ist eine bewusste, hier dokumentierte Interpretation:
   Kalenderstunden ergeben für eine Bar-Sequenz mit Markt-geschlossen-
   Lücken keinen konsistenten Sinn, ohne eine echte Trading-Calendar-
@@ -162,7 +162,7 @@ durch einen Implementierungsfehler in `model_training` selbst.
 ## Begründung
 
 Siehe Kontext — jede Einzelentscheidung oben ist direkt aus einer
-CEO-Vorgabe oder einer vorherigen ADR (0003, 0004) abgeleitet. Die
+Projektvorgabe oder einer vorherigen ADR (0003, 0004) abgeleitet. Die
 zentrale Leitlinie: lieber eine Zeile/ein Feature explizit auslassen
 (warm-up, Ende der Serie, neutrale Zone, Gap-Bar) als einen Wert zu
 erfinden oder NaN durchzureichen.
@@ -180,7 +180,7 @@ erfinden oder NaN durchzureichen.
 - **Horizont in Kalenderstunden statt Bars** — verworfen für Phase 3,
   siehe Punkt 4 oben (erfordert echte Trading-Calendar-Logik, YAGNI
   laut ADR-0004).
-- **Größeres Feature-Set (20+ Indikatoren)** — vom CEO explizit
+- **Größeres Feature-Set (20+ Indikatoren)** — von Simon explizit
   ausgeschlossen (Overfitting-Risiko bei ~2 Jahren Historie).
 - **Forward-Fill über Gap-Bars, um Rolling-Fenster "voll" zu halten**
   — verworfen, weil das genau das stille Erfinden von Werten ist, das

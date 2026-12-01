@@ -3,13 +3,13 @@
 - **Status:** Accepted
 - **Datum:** 2026-07-08
 - **Entscheider:** Manager (Claude) — technische Architekturentscheidung
-  im Rahmen der CEO-Vorgaben für Phase 4; keine CEO-Eskalation nötig.
+  im Rahmen der Projektvorgaben für Phase 4; keine Eskalation nötig.
 
 ## Kontext
 
 `workers/model_training.py` konsumiert `core.models.domain.FeatureRow`
 (Output von `workers/feature_engineering.py`, ADR-0005) und trainiert
-XGBoost/LightGBM-Klassifikatoren. Der CEO hat für Phase 4 verbindlich
+XGBoost/LightGBM-Klassifikatoren. Simon hat für Phase 4 verbindlich
 vorgegeben:
 
 1. Bewertung **nur** out-of-sample, walk-forward. Die In-sample-Metrik
@@ -69,7 +69,7 @@ in eine Handelsentscheidung so:
 Ein `FeatureRow` mit Vorhersage `1` zählt als "Trade" (`n_trades`),
 eine Vorhersage `0` nicht. `hit_rate` ist der Anteil profitabler
 Trades **nach** Kosten (nicht die rohe Trefferquote vor Kosten) —
-konsistent mit CEO-Vorgabe #2 oben.
+konsistent mit Projektvorgabe #2 oben.
 
 ### 3. Zwei Baselines, aus denselben OOS-Testfenstern berechnet
 
@@ -85,7 +85,7 @@ dieselben Testfenster (gleiche Zeilen, gleiche Kosten) wie das Modell:
   besser ist als Münzwurf.
 
 Beide werden **vor** den Modell-Metriken im Output-Schema und im
-finalen Report aufgeführt ("Baseline zuerst", CEO-Vorgabe #3).
+finalen Report aufgeführt ("Baseline zuerst", Projektvorgabe #3).
 `beats_always_long_baseline`/`beats_random_baseline` sind explizite
 `bool`-Felder, berechnet über `oos_aggregate.cumulative_net_return`
 vs. der jeweiligen Baseline — kein interpretationsbedürftiger Text,
@@ -97,7 +97,7 @@ sondern ein verifizierbares Boolean im Output-Contract.
 `in_sample_aggregate - oos_aggregate`) sind eigene Output-Felder, kein
 Text im Log. Ein großer, positiver Gap (In-sample deutlich besser als
 OOS) ist der zentrale Signal, dass ein "guter" In-sample-Wert **nicht**
-gefeiert werden darf (CEO-Vorgabe #4).
+gefeiert werden darf (Projektvorgabe #4).
 
 `in_sample_aggregate` ist bewusst **nicht** eine Verkettung der
 In-sample-Metriken über alle Folds — die Trainingsfenster sind
@@ -122,7 +122,7 @@ sind (keine Zeile in mehr als einem Testfenster).
   ohnehin knappen Out-of-sample-Fläche (wenige Walk-Forward-Fenster bei
   ~2 Jahren Historie) würde selbst zu einer Form von Overfitting, nur
   eine Ebene höher (Hyperparameter statt Modellgewichte). Das
-  widerspräche direkt der CEO-Leitlinie, In-sample-Verbesserungen mit
+  widerspräche direkt der Projektleitlinie, In-sample-Verbesserungen mit
   Misstrauen zu behandeln.
 - Bekannte Einschränkung: exakte Bit-für-Bit-Reproduzierbarkeit von
   XGBoost/LightGBM über verschiedene Maschinen/Threading-Konfigurationen
@@ -137,7 +137,7 @@ sind (keine Zeile in mehr als einem Testfenster).
 `ModelTrainingInput.model_type: Literal["xgboost", "lightgbm"]` — der
 Worker trainiert nie beide gleichzeitig, konsistent mit dem
 Contract-Muster ("Input-Schema ... Modelltyp"). Der Vergleich beider
-Modelltypen (Teil der CEO-Vorgabe) passiert, indem der Worker zweimal
+Modelltypen (Teil der Projektvorgabe) passiert, indem der Worker zweimal
 mit unterschiedlichem `model_type` aufgerufen wird — das ist
 Orchestrator-Aufgabe (bzw. hier: Teil des Phase-4-Abschlussberichts),
 nicht Teil des Einzel-Worker-Contracts.
@@ -167,7 +167,7 @@ aus Phase 3.
 ## Begründung
 
 Siehe Kontext — jeder Punkt oben leitet sich direkt aus einer
-CEO-Vorgabe oder einer Phase-1-Strukturgrenze (Long-only) ab. Leitlinie:
+Projektvorgabe oder einer Phase-1-Strukturgrenze (Long-only) ab. Leitlinie:
 lieber eine explizite, verifizierbare Zahl (Boolean, Gap-Feld) als ein
 Freitext-Report, der behauptet "das Modell ist gut".
 
@@ -180,7 +180,7 @@ Freitext-Report, der behauptet "das Modell ist gut".
 - **Short-Signale simulieren, obwohl `core.broker_sim` sie nicht
   ausführen kann** — verworfen: eine Strategie-Metrik, die auf einem
   nicht existierenden Broker-Pfad basiert, wäre nicht "real" im Sinne
-  der CEO-Vorgabe ("maximale ECHTE Performance").
+  der Projektvorgabe ("maximale ECHTE Performance").
 - **Eine einzige Baseline (nur "always long")** — verworfen: ohne die
   Zufalls-Baseline bleibt unklar, ob ein Modell überhaupt mehr als
   Rauschen gelernt hat, unabhängig vom Marktregime im Testzeitraum.

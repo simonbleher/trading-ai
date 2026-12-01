@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Datum:** 2026-07-08
-- **Entscheider:** Manager (Claude), bestätigt durch Projektvorgabe des CEO (reines Paper-Trading, kein echtes Geld)
+- **Entscheider:** Manager (Claude), bestätigt durch Projektvorgabe (reines Paper-Trading, kein echtes Geld)
 
 ## Kontext
 
@@ -30,7 +30,7 @@ Das System ist **strukturell** auf Paper-Trading beschränkt:
    wird nicht "unterstützt und deaktiviert", sondern **existiert
    schlicht nicht**. Ein echter Live-Modus wäre eine bewusste,
    zukünftige strategische Entscheidung, die eine explizite
-   CEO-Freigabe (Geld-Kategorie, siehe CLAUDE.md) und ein neues ADR
+   menschliche Freigabe (Geld-Kategorie, siehe CLAUDE.md) und ein neues ADR
    erfordert.
 4. Kein Modul in `workers/` oder `core/` darf Netzwerk-Requests an
    Broker-APIs zur Order-Platzierung senden. Reviews (`code_review`
@@ -47,7 +47,7 @@ Das System ist **strukturell** auf Paper-Trading beschränkt:
   KYC/regulatorische Prüfungen — das entspricht der Projektvorgabe.
 - **Spätere Erweiterbarkeit bleibt möglich, aber bewusst**: Sollte
   irgendwann echtes Geld gewünscht sein, ist das eine strategische
-  Entscheidung (CEO-Eskalation Kategorie "Geld" + "strategische
+  Entscheidung (Eskalation Kategorie "Geld" + "strategische
   Richtung"), kein stiller Config-Change.
 
 ## Alternativen (verworfen)
@@ -66,6 +66,6 @@ Das System ist **strukturell** auf Paper-Trading beschränkt:
   "Broker" zu tun hat, muss gegen `core/broker_sim.py` gehen — nie
   gegen eine externe Order-API.
 - Ein zukünftiger Wunsch nach echtem Geld erfordert ein neues ADR plus
-  explizite CEO-Freigabe, nicht nur einen Config-Wechsel.
+  explizite menschliche Freigabe, nicht nur einen Config-Wechsel.
 - Reviews sollten routinemäßig nach Broker-API-Imports/Requests suchen,
   die nicht über `broker_sim.py` laufen.

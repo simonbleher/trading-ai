@@ -1,6 +1,6 @@
 """Tests fuer workers.feature_engineering.
 
-Deckt die CEO-Vorgaben aus CLAUDE.md ab, die fuer Phase 3 nicht
+Deckt die Projektvorgaben aus CLAUDE.md ab, die fuer Phase 3 nicht
 verhandelbar sind (siehe ADR-0005 fuer die volle Begruendung):
 
 1. Look-ahead-Schutz: Truncation-Tests beweisen, dass Feature(t)
@@ -171,7 +171,7 @@ def test_run_skips_exactly_warmup_bars_before_first_row():
     assert output.warmup_bars_skipped == WARMUP_BARS
 
 
-# --- gap handling (CEO-Vorgabe #5) ---
+# --- gap handling (Projektvorgabe #5) ---
 
 
 def test_gap_bars_never_produce_a_feature_row():
@@ -210,7 +210,7 @@ def test_rolling_windows_count_real_bars_not_calendar_slots():
     assert out_with_gap.rows[0].features["hours_since_last_bar"] == pytest.approx(2.0)
 
 
-# --- look-ahead / truncation safety (CEO-Vorgabe #1, nicht verhandelbar) ---
+# --- look-ahead / truncation safety (Projektvorgabe #1, nicht verhandelbar) ---
 
 
 def test_truncation_features_are_byte_identical_to_full_run():

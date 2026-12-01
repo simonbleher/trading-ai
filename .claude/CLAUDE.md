@@ -8,7 +8,7 @@ Dokument gilt dieses Dokument, bis es per ADR geändert wird.
 ## Projektfakten
 
 - **Reines Paper-Trading.** Kein echtes Geld, kein Verkauf an Dritte, nur
-  für den CEO (Simon) und Familie. Keine Compliance-Pflichten — aber der
+  für Simon und Familie. Keine Compliance-Pflichten — aber der
   Code trennt trotzdem strikt, damit "echtes Geld" nie versehentlich
   möglich ist (siehe [ADR-0002](docs/decisions/ADR-0002-paper-trading-only.md)).
 - **Deterministische Python-Orchestrierung.** Der Kontrollfluss lebt in
@@ -26,8 +26,8 @@ Dokument gilt dieses Dokument, bis es per ADR geändert wird.
 
 | Layer | Wer | Aufgabe |
 |---|---|---|
-| CEO | Simon (Mensch) | Richtungs- und Freigabeentscheidungen |
-| Orchestrator/Manager | Claude (Opus) | Liest Task-Queue → beauftragt Worker → aggregiert verifizierte Outputs → entscheidet, was CEO-Urteil braucht → schickt Decision-Mail |
+| Mensch | Simon | Richtungs- und Freigabeentscheidungen |
+| Orchestrator/Manager | Claude (Opus) | Liest Task-Queue → beauftragt Worker → aggregiert verifizierte Outputs → entscheidet, was menschliches Urteil braucht → schickt Decision-Mail |
 | Worker | Claude (Sonnet), stateless | data_pipeline, feature_engineering, model_training, backtest_runner, llm_trader, report_writer/code_review |
 
 Start mit **einem** Manager. Erst bei nachweislicher Überlastung Split in
@@ -37,7 +37,7 @@ Research- vs. Ops-Manager.
 
 Der Manager (Claude) trifft technische und architektonische
 Entscheidungen **eigenständig** und dokumentiert sie per ADR. Eskalation
-an den CEO erfolgt **nur** bei:
+an Simon erfolgt **nur** bei:
 
 1. Geld (auch simuliert, wenn es Kapitalgrößen/Risikolimits betrifft)
 2. Recht/Compliance
@@ -45,7 +45,7 @@ an den CEO erfolgt **nur** bei:
 
 **Nie** bei Implementierungsdetails. Ist sich der Manager bei einer
 Design-Entscheidung unsicher, trifft er die beste verfügbare Wahl,
-schreibt ein ADR und macht weiter — kein Blockieren auf CEO-Antwort für
+schreibt ein ADR und macht weiter — kein Blockieren auf Antwort für
 Dinge, die nicht in die drei Kategorien oben fallen.
 
 ## Trading-Kern (Grundsätze, keine Implementierung in Phase 0)
@@ -56,7 +56,7 @@ Dinge, die nicht in die drei Kategorien oben fallen.
   hätte (A/B-Logging). Das ist Pflicht, kein Nice-to-have. Nach einigen
   Wochen wird empirisch verglichen, ob das LLM hilft oder schadet.
 
-## Kommunikation Manager → CEO (Gmail-MCP, später)
+## Kommunikation Manager → Mensch (Gmail-MCP, später)
 
 Nur bei Decision Points, nie reine Status-Updates. Format:
 
@@ -94,7 +94,7 @@ Für jede Phase gilt diese Reihenfolge, ohne Ausnahme:
 3. **Erst Tests**, dann Commit. Kein Commit mit rotem Test.
 4. Commit mit Conventional-Commit-Message.
 5. Push, PR gegen `main`, CI grün abwarten, mergen.
-6. Kurze Zusammenfassung an den CEO **mit Vorschlag für die nächste
+6. Kurze Zusammenfassung an Simon **mit Vorschlag für die nächste
    Phase**. Keine ausführlichen Status-Reports — knapp und
    entscheidungsorientiert.
 

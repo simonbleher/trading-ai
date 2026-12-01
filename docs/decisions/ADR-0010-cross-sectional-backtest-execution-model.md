@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Datum:** 2026-07-08
 - **Entscheider:** Manager (Claude) — technische Architekturentscheidung
-  im Rahmen der CEO-Vorgabe für Phase 6; keine CEO-Eskalation nötig.
+  im Rahmen der Projektvorgabe für Phase 6; keine Eskalation nötig.
 
 ## Kontext
 
@@ -17,7 +17,7 @@ unterstützt bereits mehrere gleichzeitige Positionen über verschiedene
 Symbole (ein `dict[str, Position]`) — das war für Phase 1 vorgesehen,
 aber bisher (Phase 5) nie von einem Worker genutzt.
 
-Zusätzlich verlangt der CEO-Auftrag für Phase 6 einen ehrlichen
+Zusätzlich verlangt der Projektauftrag für Phase 6 einen ehrlichen
 Vergleich gegen eine sinnvolle Baseline: nicht mehr "Immer-Long" oder
 Zufall auf Einzeltitelebene (ADR-0006), sondern **"halte den
 gleichgewichteten Korb aller 8 Titel"** — die Strategie muss zeigen,
@@ -127,7 +127,7 @@ die stärksten `top_n` Symbole — sie geht die schwächsten Symbole
 typischerweise Long-Short ist (Long stärkste, Short schwächste
 Symbole). Diese Einschränkung ist in Phase 6 **bewusst akzeptiert und
 nicht implementiert** (kein neuer Short-Broker in dieser Phase, siehe
-CEO-Vorgabe) — sie bedeutet konkret: die Strategie kann von der
+Projektvorgabe) — sie bedeutet konkret: die Strategie kann von der
 relativen Schwäche der untersten Symbole nicht profitieren, nur von der
 relativen Stärke der obersten. Ein etwaiger "wahrer" Long-Short-Edge des
 Rankings wird von diesem Backtest strukturell unterschätzt, nicht
@@ -158,7 +158,7 @@ Einzeltitel.
   — Kandidat für eine spätere Phase, nicht nötig, um die
   Kernhypothese zu testen.
 - **Long-Short-Strategie mit einem provisorischen Short-Mechanismus nur
-  für Phase 6** — verworfen: verstößt gegen die CEO-Vorgabe ("kein
+  für Phase 6** — verworfen: verstößt gegen die Projektvorgabe ("kein
   neuer Short-Broker in dieser Phase") und würde `core.broker_sim`s
   Long-only-Invariante (Phase 1, strukturell in `Position.quantity >=
   0` verankert) für eine einzelne Phase durchbrechen — zu invasiv für

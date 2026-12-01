@@ -2,7 +2,7 @@
 
 Fokus (siehe ADR-0006): walk-forward-only Bewertung (kein Shuffling,
 kein Zukunfts-Leck), Transaktionskosten IMMER in jeder Metrik
-(ADR-0003), Long-only-Baselines ("Baseline zuerst" -- CEO-Vorgabe),
+(ADR-0003), Long-only-Baselines ("Baseline zuerst" -- Projektvorgabe),
 Determinismus, Overfitting-Transparenz (In-sample vs. OOS nebeneinander),
 Output-Schema-Konsistenz.
 

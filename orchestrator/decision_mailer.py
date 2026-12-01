@@ -1,7 +1,7 @@
-"""Decision-Mailer — Manager -> CEO Kommunikation (Gmail-MCP, später).
+"""Decision-Mailer — Manager -> Mensch Kommunikation (Gmail-MCP, später).
 
 Contract:
-    Verschickt Decision-Mails an den CEO, ausschließlich bei echten
+    Verschickt Decision-Mails an den Menschen, ausschließlich bei echten
     Decision Points (Geld, Recht/Compliance, strategische Richtung).
     Niemals für reine Status-Updates.
 

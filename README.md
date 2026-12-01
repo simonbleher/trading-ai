@@ -61,7 +61,7 @@ Modell "besser" als das andere.
 
 ## Architektur
 
-Das System ist in drei Ebenen entworfen. Der Mensch (CEO) trifft
+Das System ist in drei Ebenen entworfen. Der Mensch trifft
 Richtungs- und Freigabeentscheidungen; ein Orchestrator-LLM zerlegt
 Aufgaben und beauftragt Worker; Worker-LLMs führen eng umrissene,
 verifizierbare Teilaufgaben aus. LLMs sind hier ein Werkzeug innerhalb
@@ -69,7 +69,7 @@ eines fest verdrahteten Kontrollflusses — nicht die Kontrolllogik selbst.
 
 ```
                     ┌─────────────────────────────┐
-                    │             CEO             │
+                    │            Mensch           │
                     │  (Richtung / Freigabe-Urteil)│
                     └──────────────┬──────────────┘
                                    │ Decision-Mail
@@ -102,7 +102,7 @@ eines fest verdrahteten Kontrollflusses — nicht die Kontrolllogik selbst.
               └───────────┬────────────┘
                           │ Reports, Metriken (docs/reports/, docs/RESULTS.md)
                           ▼
-              zurück an Orchestrator → ggf. Decision-Mail an CEO
+              zurück an Orchestrator → ggf. Decision-Mail an den Menschen
 ```
 
 Vollständiges Architektur-Dokument mit Layer-Beschreibung und
@@ -168,7 +168,7 @@ Beide Report-Skripte schreiben ihre Rohdaten nach
 ## Struktur
 
 ```
-orchestrator/   Manager: Task-Queue, Worker-Dispatch, Decision-Mails an den CEO
+orchestrator/   Manager: Task-Queue, Worker-Dispatch, Decision-Mails an den Menschen
 workers/        Stateless Worker mit definiertem Contract (Input-/Output-Schema)
 core/           Portfolio, Broker-Simulator, Domänenmodelle
 config/         Konfiguration

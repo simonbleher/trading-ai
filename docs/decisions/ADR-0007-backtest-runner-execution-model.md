@@ -3,8 +3,8 @@
 - **Status:** Accepted
 - **Datum:** 2026-07-08
 - **Entscheider:** Manager (Claude) — technische Architekturentscheidung im
-  Rahmen der CEO-Vorgabe für Phase 5 ("erster belastbarer echter
-  Backtest"); keine CEO-Eskalation nötig.
+  Rahmen der Projektvorgabe für Phase 5 ("erster belastbarer echter
+  Backtest"); keine Eskalation nötig.
 
 ## Kontext
 
@@ -16,7 +16,7 @@ resultierenden Halteperioden zeitlich überlappen, und ohne dass ein
 einziger Trade tatsächlich `core.broker_sim.BrokerSim.execute` durchläuft.
 Das ist für Phase 4 (reine Modellbewertung) akzeptabel, aber für Phase 5
 ("schlägt das Modell auf echten Daten nach Kosten die Baseline OOS?")
-nicht ausreichend: der CEO-Auftrag verlangt explizit, dass **jeder** Trade
+nicht ausreichend: der Projektauftrag verlangt explizit, dass **jeder** Trade
 durch die echte Ausführungs-/Kosten-/PnL-Schicht aus Phase 1 läuft, nicht
 durch eine Summenformel.
 

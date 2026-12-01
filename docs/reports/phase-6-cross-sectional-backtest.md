@@ -25,7 +25,7 @@
 
 Diese Konfiguration (Horizont, Top-N, Feature-Set) wurde **vor** diesem
 Lauf in ADR-0009/ADR-0010 festgelegt und begruendet, nicht danach an das
-Ergebnis angepasst (CEO-Vorgabe: die Hypothese einmal sauber testen,
+Ergebnis angepasst (Projektvorgabe: die Hypothese einmal sauber testen,
 nicht auf ein gutes Ergebnis hin-tunen).
 
 ## Zentrale Antwort
@@ -201,7 +201,7 @@ modellunabhaengiges Handelssignal tragen -- Phase 6 kam naeher heran
 Vorzeichen-Umkehr zwischen XGBoost und LightGBM im echten Backtest ist
 ein hartes Konsistenz-Kriterium, das nicht erfuellt wurde.
 
-Drei ehrliche Optionen fuer den CEO:
+Drei ehrliche Optionen:
 
 1. **Ehrlicher Abschlusspunkt fuer generische technische ML-Signale.**
    Zwei Phasen, zwei Ansaetze (absolute Richtung, relatives Ranking),
@@ -225,7 +225,7 @@ Drei ehrliche Optionen fuer den CEO:
    ehrliche Baseline** (gleichgewichteter Korb) zu vergleichen, statt
    eine dritte reine ML-Variante zu suchen.
 
-**Empfehlung an den CEO:** Option 3 (LLM-Trader-Pfad vorziehen) mit
+**Empfehlung:** Option 3 (LLM-Trader-Pfad vorziehen) mit
 Option 1 kombiniert -- die generische-technische-Signal-Suche auf
 diesem Datensatz als abgeschlossen behandeln (nicht weiter an
 Modell/Feature-Parametern drehen) und den bereits in CLAUDE.md

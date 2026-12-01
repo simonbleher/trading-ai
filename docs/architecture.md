@@ -11,13 +11,13 @@ Testergebnis), bevor er weiterverwendet wird.
 
 ## Layer
 
-1. **CEO (Mensch).** Trifft Richtungs- und Freigabeentscheidungen. Wird
+1. **Mensch (Simon).** Trifft Richtungs- und Freigabeentscheidungen. Wird
    nur bei Geld, Recht/Compliance oder strategischer Richtung
    kontaktiert — nie bei Implementierungsdetails.
-2. **Orchestrator/Manager (Claude Opus, Co-CEO-Rolle).** Einzelner
+2. **Orchestrator/Manager (Claude Opus, Orchestrator-Rolle).** Einzelner
    Manager-Prozess. Liest die Task-Queue, beauftragt Worker mit klar
    umrissenen Aufgaben, validiert und aggregiert deren Outputs,
-   entscheidet, was CEO-Urteil braucht, und verschickt ggf. eine
+   entscheidet, was menschliches Urteil braucht, und verschickt ggf. eine
    Decision-Mail. Trifft alle technischen/architektonischen
    Entscheidungen selbst und dokumentiert sie per ADR.
 3. **Worker (Claude Sonnet, stateless).** Jeder Worker bekommt einen
@@ -33,7 +33,7 @@ Testergebnis), bevor er weiterverwendet wird.
 
 ```
                           ┌─────────────────────┐
-                          │        CEO           │
+                          │       Mensch         │
                           │ (Richtung, Freigabe)  │
                           └──────────▲───────────┘
                                      │ Decision-Mail
@@ -75,7 +75,7 @@ Testergebnis), bevor er weiterverwendet wird.
                   └──────────┬───────────┘
                              │ aggregiert
                              ▼
-                   zurück an Orchestrator → ggf. Decision-Mail an CEO
+                   zurück an Orchestrator → ggf. Decision-Mail an den Menschen
 ```
 
 ## Worker-Contract-Prinzip

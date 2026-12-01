@@ -7,9 +7,9 @@ bis sie per neuer ADR ersetzt wird (siehe [.claude/CLAUDE.md](../../.claude/CLAU
 
 Alle 10 ADRs unten haben Status **Accepted**, keine ist superseded oder
 deprecated. Jede wurde vom Manager (Claude) als technische
-Architekturentscheidung getroffen — keine erforderte CEO-Eskalation
+Architekturentscheidung getroffen — keine erforderte Eskalation
 (Geld/Recht/strategische Richtung, siehe Eskalations-Regel in
-CLAUDE.md), da jede innerhalb eines bereits vom CEO vorgegebenen Rahmens
+CLAUDE.md), da jede innerhalb eines bereits von Simon vorgegebenen Rahmens
 liegt.
 
 | ADR | Titel | Phase | Kurzfassung |

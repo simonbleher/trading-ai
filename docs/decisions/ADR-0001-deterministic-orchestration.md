@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Datum:** 2026-07-08
-- **Entscheider:** Manager (Claude) — technische Architekturentscheidung, keine CEO-Eskalation nötig
+- **Entscheider:** Manager (Claude) — technische Architekturentscheidung, keine Eskalation nötig
 
 ## Kontext
 

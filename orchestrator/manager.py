@@ -1,4 +1,4 @@
-"""Orchestrator/Manager — Co-CEO-Rolle (Claude Opus).
+"""Orchestrator/Manager — Orchestrator-Rolle (Claude Opus).
 
 Contract:
     Der Manager ist die einzige Komponente, die Kontrollfluss-
@@ -10,7 +10,7 @@ Contract:
     3. validiert jeden Worker-Output gegen dessen Output-Schema,
        bevor er ihn aggregiert oder weiterverwendet,
     4. entscheidet nach fester Eskalationsregel, ob ein Ergebnis
-       CEO-Urteil braucht (Geld, Recht/Compliance, strategische
+       menschliches Urteil braucht (Geld, Recht/Compliance, strategische
        Richtung) und verschickt in diesem Fall über
        `orchestrator.decision_mailer` eine Decision-Mail,
     5. trifft alle anderen (technischen/architektonischen)

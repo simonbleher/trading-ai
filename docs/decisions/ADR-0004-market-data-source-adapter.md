@@ -3,15 +3,15 @@
 - **Status:** Accepted
 - **Datum:** 2026-07-08
 - **Entscheider:** Manager (Claude) — technische Architekturentscheidung,
-  keine CEO-Eskalation nötig. (Die Wahl der Quelle selbst — yfinance,
-  1h-Intervall — war bereits eine CEO-Entscheidung; wie diese Quelle im
+  keine Eskalation nötig. (Die Wahl der Quelle selbst — yfinance,
+  1h-Intervall — war bereits eine Projektentscheidung; wie diese Quelle im
   Code gekapselt wird, ist reine Architektur.)
 
 ## Kontext
 
 `workers/data_pipeline.py` ist der erste Worker, der externe
 Marktdaten lädt (lesend, siehe ADR-0002 — kein Order-Ausführungspfad).
-Als Quelle ist yfinance gesetzt (CEO-Vorgabe, kostenlos, 1h-Intraday).
+Als Quelle ist yfinance gesetzt (Projektvorgabe, kostenlos, 1h-Intraday).
 yfinance hat dabei zwei praktische Eigenheiten, die die Architektur
 beeinflussen:
 
@@ -24,7 +24,7 @@ beeinflussen:
    hypothetisch, sondern wahrscheinlich.
 2. yfinance liefert lückenhafte 1h-Bars: Marktschluss, Wochenenden,
    Feiertage und gelegentlich einzelne fehlende Bars führen zu
-   Zeitreihen mit Löchern. Der CEO hat vorgegeben, dass diese Lücken
+   Zeitreihen mit Löchern. Simon hat vorgegeben, dass diese Lücken
    sichtbar bleiben müssen — kein stilles Auffüllen, weil das
    Backtest-Ergebnisse verfälschen würde, ohne dass es jemand bemerkt.
 
@@ -89,7 +89,7 @@ Beide Punkte müssen entschieden werden, bevor `workers/data_pipeline.py`
 - **Explizite `is_gap`-Bars statt stillem Drop oder Fill.** Ein
   stiller Drop verändert die Zeilenanzahl unbemerkt; ein stiller Fill
   (Forward-Fill/Interpolation) erfindet Marktdaten, die nie existiert
-  haben — beides ist mit der CEO-Vorgabe ("Lücken sichtbar, nicht
+  haben — beides ist mit der Projektvorgabe ("Lücken sichtbar, nicht
   versteckt") unvereinbar und würde die Determinismus-/
   Nachvollziehbarkeitsanforderung aus CLAUDE.md unterlaufen, sobald
   `backtest_runner` auf diesen Daten aufsetzt.
@@ -113,7 +113,7 @@ Beide Punkte müssen entschieden werden, bevor `workers/data_pipeline.py`
   potenziell in downstream Worker ausstrahlen, statt lokal auf einen
   neuen Adapter begrenzt zu bleiben.
 - **Lücken durch Forward-Fill/Interpolation still auffüllen** —
-  verworfen, explizit von CEO ausgeschlossen. Verfälscht die
+  verworfen, explizit von Simon ausgeschlossen. Verfälscht die
   Zeitreihe mit erfundenen Werten und untergräbt die
   Backtest-Determinismus- und Nachvollziehbarkeitsanforderung: ein
   Backtest, der auf interpolierten Preisen läuft, testet nicht mehr
